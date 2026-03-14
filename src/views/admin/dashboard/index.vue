@@ -398,8 +398,6 @@ function initCharts() {
   --apple-light: #f5f5f7;
   --apple-blue: #0071e3;
   --radius: 16px;
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-
   height: 100%;
   padding: 20px;
   background: var(--apple-light);
@@ -428,17 +426,15 @@ function initCharts() {
   background: #fff;
   border-radius: var(--radius);
   padding: 24px 20px;
-  box-shadow: var(--shadow);
+  border: 1px solid #e4e7ed;
   display: flex;
   flex-direction: column;
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+  transition: transform 0.3s ease, border-color 0.2s ease;
 }
 
 .hero-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+  border-color: #c0c4cc;
 }
 
 .hero-card.primary {
@@ -524,7 +520,7 @@ function initCharts() {
 .card {
   background: #fff;
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border: 1px solid #e4e7ed;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -677,7 +673,7 @@ function initCharts() {
 .tab-switcher button.active {
   background: #fff;
   color: var(--apple-black);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e4e7ed;
 }
 
 .ranking-list {

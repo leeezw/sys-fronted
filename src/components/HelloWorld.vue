@@ -37,7 +37,7 @@ function handleClick() {
       </template>
     </el-input>
 
-    <el-card class="demo-card" shadow="hover">
+    <el-card class="demo-card" shadow="never">
       <template #header>
         <span>卡片标题</span>
       </template>

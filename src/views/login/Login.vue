@@ -293,7 +293,7 @@ function backToForm() {
   min-height: 560px;
   background: #fff;
   border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.08);
+  border: 1px solid #e4e7ed;
   display: flex;
   overflow: hidden;
 }
@@ -406,11 +406,13 @@ function backToForm() {
 
 .login-form :deep(.el-input__wrapper) {
   border-radius: 8px;
-  box-shadow: 0 0 0 1px #DCDFE6;
+  border: 1px solid #DCDFE6;
+  box-shadow: none;
 }
 .login-form :deep(.el-input__wrapper:hover),
 .login-form :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px #409EFF;
+  border-color: #409EFF;
+  box-shadow: none;
 }
 .login-form :deep(.el-input__inner::placeholder) {
   color: #A8A8A8;
@@ -465,7 +467,7 @@ function backToForm() {
   background: #fff;
   padding: 12px 10px;
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+  border: 1px solid #e4e7ed;
 }
 .float-item {
   display: flex;

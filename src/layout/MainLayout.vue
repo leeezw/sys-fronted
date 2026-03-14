@@ -382,7 +382,7 @@ onMounted(async () => {
 }
 .el-main {
   background: #f0f2f5;
-  padding: 16px;
+  padding: 10px;
   overflow: auto;
 }
 .el-footer {
