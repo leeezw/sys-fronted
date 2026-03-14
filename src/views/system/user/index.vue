@@ -24,8 +24,12 @@
             </el-form-item>
             <el-form-item label="状态">
               <el-select v-model="form.status" placeholder="全部" clearable style="width: 100px">
-                <el-option label="正常" :value="1" />
-                <el-option label="停用" :value="0" />
+                <el-option
+                  v-for="opt in statusOptions"
+                  :key="String(opt.value)"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -63,7 +67,7 @@
         <el-table-column label="状态" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
-              {{ row.status === 1 ? '正常' : '停用' }}
+              {{ statusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -101,76 +105,81 @@
       </div>
     </el-card>
 
-    <!-- 新增/编辑 -->
-    <el-dialog
-      v-model="formVisible"
-      :title="formMode === 'add' ? '新增用户' : '编辑用户'"
-      width="520px"
+    <!-- 新增/编辑/详情 统一侧边抽屉 -->
+    <el-drawer
+      v-model="drawerVisible"
+      class="user-drawer"
+      size="520px"
       destroy-on-close
-      @closed="resetForm"
+      @closed="onDrawerClosed"
     >
-      <el-form
-        ref="formDialogRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="80px"
-        v-loading="formLoading"
-      >
-        <el-form-item label="用户名" prop="username">
-          <el-input v-model="formData.username" placeholder="请输入用户名" :disabled="formMode === 'edit'" />
-        </el-form-item>
-        <el-form-item label="昵称" prop="nickname">
-          <el-input v-model="formData.nickname" placeholder="请输入昵称" />
-        </el-form-item>
-        <el-form-item v-if="formMode === 'add'" label="密码" prop="password">
-          <el-input v-model="formData.password" type="password" placeholder="请输入密码" show-password />
-        </el-form-item>
-        <el-form-item v-else label="密码" prop="password">
-          <el-input v-model="formData.password" type="password" placeholder="不修改请留空" show-password />
-        </el-form-item>
-        <el-form-item label="手机号" prop="phone">
-          <el-input v-model="formData.phone" placeholder="请输入手机号" />
-        </el-form-item>
-        <el-form-item label="邮箱" prop="email">
-          <el-input v-model="formData.email" placeholder="请输入邮箱" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio :value="1">正常</el-radio>
-            <el-radio :value="0">停用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="onSubmitForm">确定</el-button>
+      <template #header>
+        <span class="drawer-title">{{ drawerTitle }}</span>
       </template>
-    </el-dialog>
-
-    <!-- 详情 -->
-    <el-dialog v-model="detailVisible" title="用户详情" width="520px" destroy-on-close>
-      <el-descriptions v-if="detailUser" :column="1" border size="small">
-        <el-descriptions-item label="用户名">{{ detailUser.username ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="昵称">{{ detailUser.nickname ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="部门">{{ detailUser.deptName ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="手机号">{{ detailUser.phone ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="邮箱">{{ detailUser.email ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="detailUser.status === 1 ? 'success' : 'info'" size="small">
-            {{ detailUser.status === 1 ? '正常' : '停用' }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ detailUser.createTime ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="更新时间">{{ detailUser.updateTime ?? '-' }}</el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+      <div class="drawer-body">
+        <!-- 新增/编辑：表单 -->
+        <template v-if="drawerMode !== 'detail'">
+          <el-form
+            ref="formDialogRef"
+            :model="formData"
+            :rules="formRules"
+            label-width="90px"
+            v-loading="drawerLoading"
+          >
+            <el-form-item label="用户名" prop="username">
+              <el-input v-model="formData.username" placeholder="请输入用户名" :disabled="drawerMode === 'edit'" />
+            </el-form-item>
+            <el-form-item label="昵称" prop="nickname">
+              <el-input v-model="formData.nickname" placeholder="请输入昵称" />
+            </el-form-item>
+            <el-form-item v-if="drawerMode === 'add'" label="密码" prop="password">
+              <el-input v-model="formData.password" type="password" placeholder="请输入密码" show-password />
+            </el-form-item>
+            <el-form-item v-else label="密码" prop="password">
+              <el-input v-model="formData.password" type="password" placeholder="不修改请留空" show-password />
+            </el-form-item>
+            <el-form-item label="手机号" prop="phone">
+              <el-input v-model="formData.phone" placeholder="请输入手机号" />
+            </el-form-item>
+            <el-form-item label="邮箱" prop="email">
+              <el-input v-model="formData.email" placeholder="请输入邮箱" />
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="formData.status" placeholder="请选择" style="width: 100%">
+                <el-option
+                  v-for="opt in statusOptions"
+                  :key="String(opt.value)"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" :loading="submitLoading" @click="onSubmitForm">保存</el-button>
+            </el-form-item>
+          </el-form>
+        </template>
+        <!-- 详情：只读 -->
+        <el-descriptions v-else-if="drawerMode === 'detail' && detailUser" :column="1" border size="small">
+          <el-descriptions-item label="用户名">{{ detailUser.username ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="昵称">{{ detailUser.nickname ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="部门">{{ detailUser.deptName ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="手机号">{{ detailUser.phone ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="邮箱">{{ detailUser.email ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="状态">{{ statusLabel(detailUser.status) }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ detailUser.createTime ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="更新时间">{{ detailUser.updateTime ?? '-' }}</el-descriptions-item>
+        </el-descriptions>
+      </div>
+    </el-drawer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { useDictOptions } from '@/utils/dict'
 import {
   getUsersPage,
   getUserById,
@@ -183,21 +192,28 @@ import type { SysUser } from '@/api/user'
 
 defineOptions({ name: 'SystemUser' })
 
+const statusOptions = useDictOptions('sys_status')
+
 const loading = ref(false)
 const formRef = ref<InstanceType<typeof import('element-plus').ElForm>>()
 const formDialogRef = ref<FormInstance>()
-const formVisible = ref(false)
-const formMode = ref<'add' | 'edit'>('add')
-const formLoading = ref(false)
+const drawerVisible = ref(false)
+const drawerMode = ref<'add' | 'edit' | 'detail'>('add')
+const drawerLoading = ref(false)
 const submitLoading = ref(false)
-const detailVisible = ref(false)
 const detailUser = ref<SysUser | null>(null)
 const tableData = ref<SysUser[]>([])
+
+const drawerTitle = computed(() => {
+  if (drawerMode.value === 'add') return '新增用户'
+  if (drawerMode.value === 'edit') return '编辑用户'
+  return '用户详情'
+})
 
 const form = reactive({
   username: '',
   nickname: '',
-  status: undefined as number | undefined,
+  status: undefined as number | string | undefined,
 })
 
 const pagination = reactive({
@@ -222,6 +238,11 @@ const formRules: FormRules = {
   password: [{ min: 6, message: '密码至少6位', trigger: 'blur' }],
 }
 
+function statusLabel(status: number | undefined): string {
+  const opt = statusOptions.value.find((o) => Number(o.value) === Number(status))
+  return opt?.label ?? (status === 1 ? '正常' : '停用')
+}
+
 function loadList() {
   loading.value = true
   getUsersPage({
@@ -229,7 +250,7 @@ function loadList() {
     pageSize: pagination.pageSize,
     username: form.username || undefined,
     nickname: form.nickname || undefined,
-    status: form.status,
+    status: form.status as number | undefined,
   })
     .then((res) => {
       if (res?.data) {
@@ -267,17 +288,22 @@ function resetForm() {
   formDialogRef.value?.clearValidate()
 }
 
-function onAdd() {
-  formMode.value = 'add'
+function onDrawerClosed() {
+  detailUser.value = null
   resetForm()
-  formVisible.value = true
+}
+
+function onAdd() {
+  drawerMode.value = 'add'
+  resetForm()
+  drawerVisible.value = true
 }
 
 function onEdit(row: SysUser) {
-  formMode.value = 'edit'
+  drawerMode.value = 'edit'
   resetForm()
-  formVisible.value = true
-  formLoading.value = true
+  drawerVisible.value = true
+  drawerLoading.value = true
   getUserById(row.id!)
     .then((res) => {
       if (res?.data) {
@@ -292,16 +318,26 @@ function onEdit(row: SysUser) {
       }
     })
     .finally(() => {
-      formLoading.value = false
+      drawerLoading.value = false
+    })
+}
+
+function onDetail(row: SysUser) {
+  drawerMode.value = 'detail'
+  detailUser.value = null
+  drawerVisible.value = true
+  getUserById(row.id!)
+    .then((res) => {
+      if (res?.data) detailUser.value = res.data
     })
 }
 
 function onSubmitForm() {
-  if (formMode.value === 'add' && !formData.password?.trim()) {
+  if (drawerMode.value === 'add' && !formData.password?.trim()) {
     ElMessage.warning('请输入密码')
     return
   }
-  if (formMode.value === 'add' && formData.password.length < 6) {
+  if (drawerMode.value === 'add' && formData.password.length < 6) {
     ElMessage.warning('密码至少6位')
     return
   }
@@ -315,13 +351,13 @@ function onSubmitForm() {
       email: formData.email || undefined,
       status: formData.status,
     }
-    if (formMode.value === 'add') {
+    if (drawerMode.value === 'add') {
       payload.password = formData.password || undefined
       addUser(payload)
         .then((res) => {
           if (res?.code === 200) {
             ElMessage.success('新增成功')
-            formVisible.value = false
+            drawerVisible.value = false
             loadList()
           } else {
             ElMessage.error(res?.message ?? '新增失败')
@@ -337,7 +373,7 @@ function onSubmitForm() {
         .then((res) => {
           if (res?.code === 200) {
             ElMessage.success('更新成功')
-            formVisible.value = false
+            drawerVisible.value = false
             loadList()
           } else {
             ElMessage.error(res?.message ?? '更新失败')
@@ -350,15 +386,6 @@ function onSubmitForm() {
   })
 }
 
-function onDetail(row: SysUser) {
-  detailUser.value = null
-  detailVisible.value = true
-  getUserById(row.id!)
-    .then((res) => {
-      if (res?.data) detailUser.value = res.data
-    })
-}
-
 function onToggleStatus(row: SysUser) {
   const newStatus = row.status === 1 ? 0 : 1
   const action = newStatus === 1 ? '启用' : '停用'
@@ -367,9 +394,7 @@ function onToggleStatus(row: SysUser) {
     cancelButtonText: '取消',
     type: 'warning',
   })
-    .then(() => {
-      return batchUpdateUserStatus([row.id!], newStatus)
-    })
+    .then(() => batchUpdateUserStatus([row.id!], newStatus))
     .then((res) => {
       if (res?.code === 200) {
         ElMessage.success(`${action}成功`)
@@ -500,5 +525,24 @@ onMounted(() => {
   margin-top: 12px;
   display: flex;
   justify-content: flex-end;
+}
+
+.user-drawer :deep(.el-drawer__header) {
+  margin-bottom: 0;
+  padding: 12px 16px;
+  color: #303133;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e4e7ed;
+}
+.user-drawer :deep(.el-drawer__body) {
+  padding: 16px;
+  background: #fff;
+}
+.drawer-title {
+  color: #303133;
+}
+.drawer-body :deep(.el-form-item) {
+  margin-bottom: 14px;
 }
 </style>

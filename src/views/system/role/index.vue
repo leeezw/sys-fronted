@@ -15,8 +15,12 @@
             </el-form-item>
             <el-form-item label="状态">
               <el-select v-model="form.status" placeholder="全部" clearable style="width: 100px">
-                <el-option label="正常" :value="1" />
-                <el-option label="停用" :value="0" />
+                <el-option
+                  v-for="opt in statusOptions"
+                  :key="String(opt.value)"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
               </el-select>
             </el-form-item>
             <el-form-item>
@@ -42,7 +46,7 @@
         <el-table-column label="状态" width="80" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
-              {{ row.status === 1 ? '正常' : '停用' }}
+              {{ statusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -80,69 +84,74 @@
       </div>
     </el-card>
 
-    <!-- 新增/编辑 -->
-    <el-dialog
-      v-model="formVisible"
-      :title="formMode === 'add' ? '新增角色' : '编辑角色'"
-      width="520px"
+    <!-- 新增/编辑/详情 统一侧边抽屉 -->
+    <el-drawer
+      v-model="drawerVisible"
+      class="role-drawer"
+      size="520px"
       destroy-on-close
-      @closed="resetForm"
+      @closed="onDrawerClosed"
     >
-      <el-form
-        ref="formDialogRef"
-        :model="formData"
-        :rules="formRules"
-        label-width="90px"
-        v-loading="formLoading"
-      >
-        <el-form-item label="角色编码" prop="roleCode">
-          <el-input v-model="formData.roleCode" placeholder="请输入角色编码" :disabled="formMode === 'edit'" />
-        </el-form-item>
-        <el-form-item label="角色名称" prop="roleName">
-          <el-input v-model="formData.roleName" placeholder="请输入角色名称" />
-        </el-form-item>
-        <el-form-item label="排序" prop="sortOrder">
-          <el-input-number v-model="formData.sortOrder" :min="0" :max="9999" controls-position="right" style="width: 100%" />
-        </el-form-item>
-        <el-form-item label="描述" prop="description">
-          <el-input v-model="formData.description" type="textarea" placeholder="请输入描述" :rows="3" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio :value="1">正常</el-radio>
-            <el-radio :value="0">停用</el-radio>
-          </el-radio-group>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="formVisible = false">取消</el-button>
-        <el-button type="primary" :loading="submitLoading" @click="onSubmitForm">确定</el-button>
+      <template #header>
+        <span class="drawer-title">{{ drawerTitle }}</span>
       </template>
-    </el-dialog>
-
-    <!-- 详情 -->
-    <el-dialog v-model="detailVisible" title="角色详情" width="520px" destroy-on-close>
-      <el-descriptions v-if="detailRole" :column="1" border size="small">
-        <el-descriptions-item label="角色编码">{{ detailRole.roleCode ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="角色名称">{{ detailRole.roleName ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="描述">{{ detailRole.description ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="排序">{{ detailRole.sortOrder ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="状态">
-          <el-tag :type="detailRole.status === 1 ? 'success' : 'info'" size="small">
-            {{ detailRole.status === 1 ? '正常' : '停用' }}
-          </el-tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">{{ detailRole.createTime ?? '-' }}</el-descriptions-item>
-        <el-descriptions-item label="更新时间">{{ detailRole.updateTime ?? '-' }}</el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
+      <div class="drawer-body">
+        <!-- 新增/编辑：表单 -->
+        <template v-if="drawerMode !== 'detail'">
+          <el-form
+            ref="formDialogRef"
+            :model="formData"
+            :rules="formRules"
+            label-width="90px"
+            v-loading="drawerLoading"
+          >
+            <el-form-item label="角色编码" prop="roleCode">
+              <el-input v-model="formData.roleCode" placeholder="请输入角色编码" :disabled="drawerMode === 'edit'" />
+            </el-form-item>
+            <el-form-item label="角色名称" prop="roleName">
+              <el-input v-model="formData.roleName" placeholder="请输入角色名称" />
+            </el-form-item>
+            <el-form-item label="排序" prop="sortOrder">
+              <el-input-number v-model="formData.sortOrder" :min="0" :max="9999" controls-position="right" style="width: 100%" />
+            </el-form-item>
+            <el-form-item label="描述" prop="description">
+              <el-input v-model="formData.description" type="textarea" placeholder="请输入描述" :rows="3" />
+            </el-form-item>
+            <el-form-item label="状态" prop="status">
+              <el-select v-model="formData.status" placeholder="请选择" style="width: 100%">
+                <el-option
+                  v-for="opt in statusOptions"
+                  :key="String(opt.value)"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
+              </el-select>
+            </el-form-item>
+            <el-form-item>
+              <el-button type="primary" :loading="submitLoading" @click="onSubmitForm">保存</el-button>
+            </el-form-item>
+          </el-form>
+        </template>
+        <!-- 详情：只读 -->
+        <el-descriptions v-else-if="drawerMode === 'detail' && detailRole" :column="1" border size="small">
+          <el-descriptions-item label="角色编码">{{ detailRole.roleCode ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="角色名称">{{ detailRole.roleName ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="描述">{{ detailRole.description ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="排序">{{ detailRole.sortOrder ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="状态">{{ statusLabel(detailRole.status) }}</el-descriptions-item>
+          <el-descriptions-item label="创建时间">{{ detailRole.createTime ?? '-' }}</el-descriptions-item>
+          <el-descriptions-item label="更新时间">{{ detailRole.updateTime ?? '-' }}</el-descriptions-item>
+        </el-descriptions>
+      </div>
+    </el-drawer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { useDictOptions } from '@/utils/dict'
 import {
   getRolesPage,
   getRoleById,
@@ -154,20 +163,27 @@ import type { SysRole } from '@/api/role'
 
 defineOptions({ name: 'SystemRole' })
 
+const statusOptions = useDictOptions('sys_status')
+
 const loading = ref(false)
 const formRef = ref<InstanceType<typeof import('element-plus').ElForm>>()
 const formDialogRef = ref<FormInstance>()
-const formVisible = ref(false)
-const formMode = ref<'add' | 'edit'>('add')
-const formLoading = ref(false)
+const drawerVisible = ref(false)
+const drawerMode = ref<'add' | 'edit' | 'detail'>('add')
+const drawerLoading = ref(false)
 const submitLoading = ref(false)
-const detailVisible = ref(false)
 const detailRole = ref<SysRole | null>(null)
 const tableData = ref<SysRole[]>([])
 
+const drawerTitle = computed(() => {
+  if (drawerMode.value === 'add') return '新增角色'
+  if (drawerMode.value === 'edit') return '编辑角色'
+  return '角色详情'
+})
+
 const form = reactive({
   roleName: '',
-  status: undefined as number | undefined,
+  status: undefined as number | string | undefined,
 })
 
 const pagination = reactive({
@@ -190,13 +206,18 @@ const formRules: FormRules = {
   roleName: [{ required: true, message: '请输入角色名称', trigger: 'blur' }],
 }
 
+function statusLabel(status: number | undefined): string {
+  const opt = statusOptions.value.find((o) => Number(o.value) === Number(status))
+  return opt?.label ?? (status === 1 ? '正常' : '停用')
+}
+
 function loadList() {
   loading.value = true
   getRolesPage({
     pageNum: pagination.pageNum,
     pageSize: pagination.pageSize,
     roleName: form.roleName || undefined,
-    status: form.status,
+    status: form.status as number | undefined,
   })
     .then((res) => {
       if (res?.data) {
@@ -232,17 +253,22 @@ function resetForm() {
   formDialogRef.value?.clearValidate()
 }
 
-function onAdd() {
-  formMode.value = 'add'
+function onDrawerClosed() {
+  detailRole.value = null
   resetForm()
-  formVisible.value = true
+}
+
+function onAdd() {
+  drawerMode.value = 'add'
+  resetForm()
+  drawerVisible.value = true
 }
 
 function onEdit(row: SysRole) {
-  formMode.value = 'edit'
+  drawerMode.value = 'edit'
   resetForm()
-  formVisible.value = true
-  formLoading.value = true
+  drawerVisible.value = true
+  drawerLoading.value = true
   getRoleById(row.id!)
     .then((res) => {
       if (res?.data) {
@@ -256,7 +282,17 @@ function onEdit(row: SysRole) {
       }
     })
     .finally(() => {
-      formLoading.value = false
+      drawerLoading.value = false
+    })
+}
+
+function onDetail(row: SysRole) {
+  drawerMode.value = 'detail'
+  detailRole.value = null
+  drawerVisible.value = true
+  getRoleById(row.id!)
+    .then((res) => {
+      if (res?.data) detailRole.value = res.data
     })
 }
 
@@ -271,12 +307,12 @@ function onSubmitForm() {
       sortOrder: formData.sortOrder,
       status: formData.status,
     }
-    if (formMode.value === 'add') {
+    if (drawerMode.value === 'add') {
       addRole(payload)
         .then((res) => {
           if (res?.code === 200) {
             ElMessage.success('新增成功')
-            formVisible.value = false
+            drawerVisible.value = false
             loadList()
           } else {
             ElMessage.error(res?.message ?? '新增失败')
@@ -291,7 +327,7 @@ function onSubmitForm() {
         .then((res) => {
           if (res?.code === 200) {
             ElMessage.success('更新成功')
-            formVisible.value = false
+            drawerVisible.value = false
             loadList()
           } else {
             ElMessage.error(res?.message ?? '更新失败')
@@ -302,15 +338,6 @@ function onSubmitForm() {
         })
     }
   })
-}
-
-function onDetail(row: SysRole) {
-  detailRole.value = null
-  detailVisible.value = true
-  getRoleById(row.id!)
-    .then((res) => {
-      if (res?.data) detailRole.value = res.data
-    })
 }
 
 function onToggleStatus(row: SysRole) {
@@ -441,5 +468,24 @@ onMounted(() => {
   margin-top: 12px;
   display: flex;
   justify-content: flex-end;
+}
+
+.role-drawer :deep(.el-drawer__header) {
+  margin-bottom: 0;
+  padding: 12px 16px;
+  color: #303133;
+  font-size: 14px;
+  font-weight: 600;
+  border-bottom: 1px solid #e4e7ed;
+}
+.role-drawer :deep(.el-drawer__body) {
+  padding: 16px;
+  background: #fff;
+}
+.drawer-title {
+  color: #303133;
+}
+.drawer-body :deep(.el-form-item) {
+  margin-bottom: 14px;
 }
 </style>

@@ -36,7 +36,7 @@
         <el-table-column label="状态" width="80" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
-              {{ row.status === 1 ? '正常' : '停用' }}
+              {{ statusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -102,10 +102,9 @@
           <el-input v-model="formData.description" type="textarea" placeholder="请输入描述" :rows="3" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="formData.status">
-            <el-radio :value="1">正常</el-radio>
-            <el-radio :value="0">停用</el-radio>
-          </el-radio-group>
+          <el-select v-model="formData.status" placeholder="请选择" style="width: 100%">
+            <el-option v-for="opt in statusOptions" :key="String(opt.value)" :label="opt.label" :value="opt.value" />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -123,7 +122,7 @@
         <el-descriptions-item label="排序">{{ detailDict.sortOrder ?? '-' }}</el-descriptions-item>
         <el-descriptions-item label="状态">
           <el-tag :type="detailDict.status === 1 ? 'success' : 'info'" size="small">
-            {{ detailDict.status === 1 ? '正常' : '停用' }}
+            {{ statusLabel(detailDict.status) }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="创建时间">{{ detailDict.createTime ?? '-' }}</el-descriptions-item>
@@ -160,10 +159,9 @@
               <el-input v-model="drawerDictForm.description" type="textarea" placeholder="请输入描述" :rows="2" />
             </el-form-item>
             <el-form-item label="状态" prop="status">
-              <el-radio-group v-model="drawerDictForm.status">
-                <el-radio :value="1">正常</el-radio>
-                <el-radio :value="0">停用</el-radio>
-              </el-radio-group>
+              <el-select v-model="drawerDictForm.status" placeholder="请选择" style="width: 100%">
+                <el-option v-for="opt in statusOptions" :key="String(opt.value)" :label="opt.label" :value="opt.value" />
+              </el-select>
             </el-form-item>
             <el-form-item>
               <el-button type="primary" :loading="drawerSaveLoading" @click="onSaveDrawerDict">保存</el-button>
@@ -188,7 +186,7 @@
           <el-table-column label="状态" width="72" align="center">
             <template #default="{ row }">
               <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">
-                {{ row.status === 1 ? '正常' : '停用' }}
+                {{ statusLabel(row.status) }}
               </el-tag>
             </template>
           </el-table-column>
@@ -241,10 +239,9 @@
           <el-input-number v-model="itemFormData.sortOrder" :min="0" :max="9999" controls-position="right" style="width: 100%" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
-          <el-radio-group v-model="itemFormData.status">
-            <el-radio :value="1">正常</el-radio>
-            <el-radio :value="0">停用</el-radio>
-          </el-radio-group>
+          <el-select v-model="itemFormData.status" placeholder="请选择" style="width: 100%">
+            <el-option v-for="opt in statusOptions" :key="String(opt.value)" :label="opt.label" :value="opt.value" />
+          </el-select>
         </el-form-item>
         <el-form-item label="默认项" prop="isDefault">
           <el-radio-group v-model="itemFormData.isDefault">
@@ -265,6 +262,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
+import { useDictOptions } from '@/utils/dict'
 import {
   getDictPage,
   getDictById,
@@ -279,6 +277,8 @@ import {
 import type { SysDict, SysDictItem } from '@/api/dict'
 
 defineOptions({ name: 'SystemDict' })
+
+const statusOptions = useDictOptions('sys_status')
 
 const loading = ref(false)
 const formRef = ref<InstanceType<typeof import('element-plus').ElForm>>()
@@ -352,6 +352,11 @@ const formData = reactive({
 const formRules: FormRules = {
   dictCode: [{ required: true, message: '请输入字典编码', trigger: 'blur' }],
   dictName: [{ required: true, message: '请输入字典名称', trigger: 'blur' }],
+}
+
+function statusLabel(status: number | undefined): string {
+  const opt = statusOptions.value.find((o) => Number(o.value) === Number(status))
+  return opt?.label ?? (status === 1 ? '正常' : '停用')
 }
 
 function loadList() {
