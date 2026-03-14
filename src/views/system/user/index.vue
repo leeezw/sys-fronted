@@ -28,8 +28,8 @@
             </el-select>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" @click="onSearch">搜索</el-button>
-            <el-button @click="onReset">重置</el-button>
+            <el-button v-hasPermi="'system:user:query'" type="primary" @click="onSearch">搜索</el-button>
+            <el-button v-hasPermi="'system:user:query'" @click="onReset">重置</el-button>
           </el-form-item>
         </el-form>
       </template>
@@ -68,8 +68,8 @@
         <el-table-column label="操作" fixed="right" align="center" class-name="op-column">
           <template #default="{ row }">
             <div class="op-cell">
-              <el-button type="primary" link size="small" @click="onEdit(row)">编辑</el-button>
-              <el-button type="primary" link size="small" @click="onDetail(row)">详情</el-button>
+              <el-button v-hasPermi="'system:user:edit'" type="primary" link size="small" @click="onEdit(row)">编辑</el-button>
+              <el-button v-hasPermi="'system:user:detail'" type="primary" link size="small" @click="onDetail(row)">详情</el-button>
             </div>
           </template>
         </el-table-column>
@@ -92,7 +92,7 @@
       <div class="dialog-placeholder">编辑表单区域</div>
       <template #footer>
         <el-button @click="editVisible = false">取消</el-button>
-        <el-button type="primary" @click="editVisible = false">确定</el-button>
+        <el-button v-hasPermi="'system:user:edit'" type="primary" @click="editVisible = false">确定</el-button>
       </template>
     </el-dialog>
   </div>
