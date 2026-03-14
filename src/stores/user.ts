@@ -16,6 +16,8 @@ export interface UserInfo {
   loginTime?: number
   expireTime?: number | null
   token?: string
+  /** 当前登录的租户名称（选择租户时写入） */
+  tenantName?: string
 }
 
 function loadStored<T>(key: string, parse = true): T | null {
@@ -46,6 +48,7 @@ export const useUserStore = defineStore('user', () => {
   const isLoggedIn = computed(() => !!token.value && !!userInfo.value)
   const nickname = computed(() => userInfo.value?.nickname ?? userInfo.value?.username ?? '')
   const avatar = computed(() => userInfo.value?.avatar ?? '')
+  const tenantName = computed(() => userInfo.value?.tenantName ?? '')
   const permissions = computed(() => userInfo.value?.permissions ?? [])
 
   /** 是否有某权限（支持 system:user 或 system:user:query 等前缀匹配） */
@@ -78,6 +81,7 @@ export const useUserStore = defineStore('user', () => {
     isLoggedIn,
     nickname,
     avatar,
+    tenantName,
     permissions,
     hasPermission,
     setUser,

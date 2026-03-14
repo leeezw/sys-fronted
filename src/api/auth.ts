@@ -29,3 +29,8 @@ export function preLogin(params: PreLoginRequest) {
 export function login(params: LoginRequest) {
   return request.post('/api/auth/login', params) as Promise<ApiResult<Record<string, unknown>>>
 }
+
+/** 退出登录 */
+export function logout() {
+  return request.post('/api/auth/logout') as Promise<ApiResult<unknown>>
+}

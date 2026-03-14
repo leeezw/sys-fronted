@@ -15,7 +15,7 @@ import {
 } from '@element-plus/icons-vue'
 import loginLeft from '../../assets/login-left.png'
 import { preLogin, login } from '../../api/auth'
-import { useUserStore } from '../../stores/user'
+import { useUserStore, type UserInfo } from '../../stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -75,9 +75,9 @@ async function handleSelectTenant(tenant: { code: string; name: string }) {
     }
     const data = res.data as unknown as Record<string, unknown>
     const token = (data.token ?? data.accessToken ?? data.access_token) as string | undefined
-    const info = data.userInfo as import('../../stores/user').UserInfo | undefined
+    const info = data.userInfo as UserInfo | undefined
     if (info && token) {
-      userStore.setUser({ ...info, token }, token)
+      userStore.setUser({ ...info, token, tenantName: tenant.name }, token)
     } else if (token) {
       userStore.setUser(
         { userId: 0, tenantId: 0, deptId: 0, username: '', nickname: '', roles: [], permissions: [], token },
