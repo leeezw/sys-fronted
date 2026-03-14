@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '../stores/user'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,13 +14,23 @@ const router = createRouter({
       path: '/login',
       name: 'Login',
       component: () => import('../views/login/Login.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: () => import('../views/NotFound.vue'),
     },
   ],
 })
 
 router.beforeEach((to) => {
-  const token = localStorage.getItem('token')
-  if (to.meta.requiresAuth && !token) {
+  const userStore = useUserStore()
+
+  if (to.meta.guestOnly && userStore.isLoggedIn) {
+    return { path: '/' }
+  }
+  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
     return { path: '/login' }
   }
 })

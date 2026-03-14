@@ -21,12 +21,19 @@ request.interceptors.response.use(
   (response) => {
     return response.data
   },
-  (error) => {
+  async (error) => {
     const { response } = error
     const message = response?.data?.message ?? response?.statusText ?? error.message ?? '请求失败'
 
     if (response?.status === 401) {
       localStorage.removeItem('token')
+      localStorage.removeItem('userInfo')
+      try {
+        const { useUserStore } = await import('../stores/user')
+        useUserStore().clearUser()
+      } catch {
+        // Pinia 可能未挂载
+      }
     }
 
     ElMessage.error(message)

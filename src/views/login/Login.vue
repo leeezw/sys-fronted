@@ -15,8 +15,10 @@ import {
 } from '@element-plus/icons-vue'
 import loginLeft from '../../assets/login-left.png'
 import { preLogin, login } from '../../api/auth'
+import { useUserStore } from '../../stores/user'
 
 const router = useRouter()
+const userStore = useUserStore()
 const username = ref('')
 const password = ref('')
 
@@ -73,8 +75,17 @@ async function handleSelectTenant(tenant: { code: string; name: string }) {
     }
     const data = res.data as unknown as Record<string, unknown>
     const token = (data.token ?? data.accessToken ?? data.access_token) as string | undefined
-    if (token) localStorage.setItem('token', token)
-    else if (data && typeof data === 'object') localStorage.setItem('token', JSON.stringify(data))
+    const info = data.userInfo as import('../../stores/user').UserInfo | undefined
+    if (info && token) {
+      userStore.setUser({ ...info, token }, token)
+    } else if (token) {
+      userStore.setUser(
+        { userId: 0, tenantId: 0, deptId: 0, username: '', nickname: '', roles: [], permissions: [], token },
+        token
+      )
+    } else if (data && typeof data === 'object') {
+      localStorage.setItem('token', JSON.stringify(data))
+    }
     ElMessage.success('登录成功')
     router.push('/')
   } catch {
@@ -297,8 +308,8 @@ function backToForm() {
   position: absolute;
   left: 0;
   top: 0;
-  width: 80%;
-  height: 80%;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center;
 }
