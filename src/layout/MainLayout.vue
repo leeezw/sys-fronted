@@ -308,12 +308,27 @@ onMounted(async () => {
 .aside :deep(.el-sub-menu__icon-arrow) {
   margin-top: 0;
 }
+.aside :deep(.el-menu-item),
+.aside :deep(.el-sub-menu__title) {
+  border-radius: 8px;
+  margin: 2px 8px;
+  width: auto;
+}
 .aside :deep(.el-menu-item.is-active) {
   color: #fff !important;
   background: #409EFF !important;
+  border-radius: 8px;
 }
 .aside :deep(.el-menu-item.is-active .el-icon) {
   color: #fff;
+}
+.aside :deep(.el-sub-menu .el-menu-item) {
+  margin: 2px 8px;
+  min-width: 0;
+  border-radius: 6px;
+}
+.aside :deep(.el-sub-menu .el-menu-item.is-active) {
+  border-radius: 6px;
 }
 .aside :deep(.el-menu--collapse) {
   width: 64px;
