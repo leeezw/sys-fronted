@@ -49,6 +49,7 @@
                   <el-icon class="btn-icon"><Plus /></el-icon>
                   新增子节点
                 </el-button>
+                <el-button v-hasPermi="'system:permission:remove'" type="danger" plain @click="onDelete">删除</el-button>
               </div>
             </template>
             <template v-if="panelMode === 'edit' || panelMode === 'addChild'">
@@ -188,7 +189,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 import { Folder, Document, Operation, Plus, Select } from '@element-plus/icons-vue'
 import { useDictOptions } from '@/utils/dict'
@@ -197,6 +198,7 @@ import {
   getPermissionById,
   addPermission,
   updatePermission,
+  deletePermission,
 } from '@/api/permission'
 import type { SysPermission } from '@/api/permission'
 
@@ -329,6 +331,30 @@ function onCancelForm() {
     panelMode.value = 'view'
     detail.value = null
   }
+}
+
+function onDelete() {
+  if (!detail.value?.id) return
+  ElMessageBox.confirm('确定删除该权限吗？若有子权限将一并删除。', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(() => {
+      deletePermission(detail.value!.id!)
+        .then((res) => {
+          if (res?.code === 200) {
+            ElMessage.success('删除成功')
+            selectedNode.value = null
+            detail.value = null
+            panelMode.value = 'view'
+            loadTree()
+          } else {
+            ElMessage.error(res?.message ?? '删除失败')
+          }
+        })
+    })
+    .catch(() => {})
 }
 
 function onSubmitForm() {

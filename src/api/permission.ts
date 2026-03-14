@@ -46,3 +46,8 @@ export function addPermission(data: SysPermission) {
 export function updatePermission(data: SysPermission) {
   return request.put('/api/system/permission', data) as Promise<ApiResult<void>>
 }
+
+/** 删除权限 */
+export function deletePermission(id: number) {
+  return request.delete(`/api/system/permission/${id}`) as Promise<ApiResult<void>>
+}
